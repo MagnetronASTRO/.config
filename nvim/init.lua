@@ -38,4 +38,5 @@ require('lazy').setup {
   require 'plugins.autosession',
   require 'plugins.chrisbra',
   require 'plugins.dap',
+  require 'plugins.lazysql',
 }
