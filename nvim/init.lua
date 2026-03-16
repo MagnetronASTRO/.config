@@ -37,4 +37,5 @@ require('lazy').setup {
   require 'plugins.completion',
   require 'plugins.autosession',
   require 'plugins.chrisbra',
+  require 'plugins.dap',
 }
