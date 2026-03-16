@@ -2,7 +2,7 @@ return {
   'mfussenegger/nvim-dap',
   dependencies = {
     -- DAP UI - shows variables, call stack, breakpoints, console panes
-    { 'rcarriga/nvim-dap-ui', dependencies = { 'nvim-neodev/nvim-nio' } },
+    { 'rcarriga/nvim-dap-ui', dependencies = { 'nvim-neotest/nvim-nio' } },
     -- Auto-install DAP adapters via Mason
     'williamboman/mason.nvim',
     'jay-babu/mason-nvim-dap.nvim',
