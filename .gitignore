@@ -9,11 +9,13 @@
 !/tmux/
 !/mc/
 !/zed/
+!/hammerspoon/
 zed/*
 !/zed/settings.json
 !/zed/keymap.json
 
 # Unignore all files within nvim and tmux
+!/hammerspoon/**
 !/nvim/**
 !/tmux/**
 !/mc/**
