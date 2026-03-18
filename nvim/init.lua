@@ -39,5 +39,6 @@ require('lazy').setup {
   require 'plugins.chrisbra',
   require 'plugins.dap',
   require 'plugins.lazysql',
-  require 'plugins.taskline',
+  require 'plugins.obsidian',
+  require 'plugins.markdown-preview',
 }
