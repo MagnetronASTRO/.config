@@ -232,6 +232,12 @@ return {
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
     require('mason-lspconfig').setup {
+      -- stylua is a formatter; mason registry mis-categorises it as LSP.
+      -- automatic_enable (default true in mason-lspconfig v2) would otherwise
+      -- call vim.lsp.enable('stylua') → stylua --lsp, which v2 does not support.
+      automatic_enable = {
+        exclude = { 'stylua' },
+      },
       handlers = {
         function(server_name)
           local server = servers[server_name] or {}
