@@ -18,6 +18,8 @@ local apps = {
 	[1] = "iTerm",
 	[2] = "Google Chrome",
 	[3] = "Safari",
+	[4] = "DBeaver",
+	[5] = "Parallels Mac VM",
 }
 
 for i, appName in ipairs(apps) do
