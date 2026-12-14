@@ -1,73 +1,48 @@
-return { -- Highlight, edit, and navigate code
+-- Highlight, edit, and navigate code. `main` branch: highlighting/folds come from Neovim itself,
+-- this plugin installs parsers + queries and provides indentexpr. Needs tree-sitter-cli (brew).
+local ensure_installed = {
+  'lua', 'php', 'python', 'javascript', 'typescript', 'vimdoc', 'vim', 'regex', 'sql',
+  'dockerfile', 'toml', 'json', 'java', 'groovy', 'go', 'gitignore', 'graphql', 'yaml',
+  'make', 'cmake', 'markdown', 'markdown_inline', 'bash', 'tsx', 'css', 'html',
+}
+
+return {
   'nvim-treesitter/nvim-treesitter',
+  branch = 'main',
+  lazy = false, -- does not support lazy-loading
   build = ':TSUpdate',
-  main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-  -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-  opts = {
-    ensure_installed = {
-      'lua',
-      -- 'blade',
-      'php',
-      'python',
-      'javascript',
-      'typescript',
-      'vimdoc',
-      'vim',
-      'regex',
-      -- 'terraform',
-      'sql',
-      'dockerfile',
-      'toml',
-      'json',
-      'java',
-      'groovy',
-      'go',
-      'gitignore',
-      'graphql',
-      'yaml',
-      'make',
-      'cmake',
-      'markdown',
-      'markdown_inline',
-      'bash',
-      'tsx',
-      'css',
-      'html',
-    },
-    config = function()
-      vim.filetype.add {
-        pattern = {
-          ['.*%.blade%.php'] = 'php',
-        },
-      }
-    end,
-    --
-    --   require('nvim-treesitter.configs').setup(opts)
-    --   local parser_config = require('nvim-treesitter.parsers').get_parser_configs()
-    --   parser_config.blade = {
-    --     install_info = {
-    --       url = 'https://github.com/EmranMR/tree-sitter-blade',
-    --       files = { 'src/parser.c' },
-    --       branch = 'main',
-    --     },
-    --     filetype = 'blade',
-    --   }
-    -- end,
-    -- Autoinstall languages that are not installed
-    auto_install = true,
-    highlight = {
-      enable = true,
-      -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-      --  If you are experiencing weird indenting issues, add the language to
-      --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-      additional_vim_regex_highlighting = { 'ruby' },
-    },
-    indent = { enable = true, disable = { 'ruby' } },
-  },
-  -- There are additional nvim-treesitter modules that you can use to interact
-  -- with nvim-treesitter. You should go explore a few and see what interests you:
-  --
-  --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-  --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-  --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+  config = function()
+    local ts = require 'nvim-treesitter'
+    ts.install(ensure_installed) -- async, no-op when already installed
+
+    local available -- filled on first use, for auto-install
+    vim.api.nvim_create_autocmd('FileType', {
+      group = vim.api.nvim_create_augroup('treesitter-start', { clear = true }),
+      callback = function(args)
+        local buf, ft = args.buf, args.match
+        local function start()
+          if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf) then
+            return false
+          end
+          if ft == 'ruby' then
+            vim.bo[buf].syntax = 'on' -- ruby indent rules rely on vim regex syntax
+          else
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+          return true
+        end
+        if start() then
+          return
+        end
+        -- auto-install parsers for languages not installed yet
+        local lang = vim.treesitter.language.get_lang(ft)
+        available = available or ts.get_available()
+        if lang and vim.tbl_contains(available, lang) then
+          ts.install(lang):await(function()
+            vim.schedule(start)
+          end)
+        end
+      end,
+    })
+  end,
 }

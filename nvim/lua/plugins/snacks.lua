@@ -1,5 +1,4 @@
 return {
-  indent = { animate = { enabled = false } },
   'folke/snacks.nvim',
   priority = 1000,
   lazy = false,
@@ -8,9 +7,28 @@ return {
     lazygit = { enabled = true },
     scratch = { enabled = true },
     bigfile = { enabled = true },
-    -- dashboard = { enabled = true },
+    bufdelete = { enabled = true },
+    dashboard = {
+      preset = {
+        header = table.concat({
+          [[███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗]],
+          [[████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║]],
+          [[██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║]],
+          [[██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║]],
+          [[██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║]],
+          [[╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
+        }, '\n'),
+      },
+      sections = {
+        { section = 'header' },
+        { section = 'keys', gap = 1, padding = 1 },
+        { icon = ' ', title = 'Recent Files', section = 'recent_files', cwd = true, indent = 2, padding = 1 },
+        { section = 'startup' },
+      },
+    },
     -- explorer = { enabled = true },
     indent = {
+      enabled = true,
       animate = { enabled = false },
       indent = { char = '│', hl = 'SnacksIndent' },
       scope = { char = '│', hl = 'SnacksIndentScope' },
@@ -19,6 +37,7 @@ return {
     -- picker = { enabled = true },
     -- notifier = { enabled = true },
     quickfile = { enabled = true },
+    notifier = { timeout = 1500, style = 'minimal', width = { min = 20, max = 0.4 } },
     -- scope = { enabled = true },
     -- scroll = { enabled = true },
     -- statuscolumn = { enabled = true },
@@ -38,6 +57,21 @@ return {
         Snacks.scratch.select()
       end,
       desc = 'Select / Switch Scratch Note',
+    },
+    -- floating TUIs (replace toggleterm + lazydocker.nvim)
+    {
+      '<leader>ld',
+      function()
+        Snacks.terminal('lazydocker', { win = { border = 'rounded' } })
+      end,
+      desc = 'Open Lazydocker',
+    },
+    {
+      '<leader>ls',
+      function()
+        Snacks.terminal('lazysql', { win = { border = 'rounded', keys = { q = { 'q', 'hide', mode = 't' } } } })
+      end,
+      desc = 'Open Lazysql',
     },
     -- lazygit and git keymaps
     -- { "<leader>gg", function() Snacks.lazygit( { cwd = LazyVim.root.git() }) end, desc = "Lazygit (Root Dir)" },

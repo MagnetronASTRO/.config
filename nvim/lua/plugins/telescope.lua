@@ -1,7 +1,10 @@
 return {
   'nvim-telescope/telescope.nvim',
-  event = 'VimEnter',
-  branch = '0.1.x',
+  event = 'VeryLazy',
+  -- Use master, not 0.1.x: 0.1.x calls nvim-treesitter.parsers.ft_to_lang,
+  -- which nvim-treesitter's `main` branch removed (crashes the previewer).
+  -- master uses Neovim's native vim.treesitter.language.get_lang/start instead.
+  branch = 'master',
   dependencies = {
     'nvim-lua/plenary.nvim',
     { -- If encountering errors, see telescope-fzf-native README for installation instructions
@@ -75,6 +78,22 @@ return {
         },
       },
     }
+
+    -- nvim-treesitter's 'main' branch removed nvim-treesitter.parsers.ft_to_lang,
+    -- which Telescope 0.1.x's previewer still calls, producing:
+    --   vim.schedule callback: ... attempt to call field 'ft_to_lang' (a nil value)
+    -- Wrap the previewer highlighter so any API mismatch falls back to regex
+    -- highlighting instead of throwing. No-op on Telescope master, which uses
+    -- Neovim's native vim.treesitter.* API directly.
+    local ok_putils, putils = pcall(require, 'telescope.previewers.utils')
+    if ok_putils and type(putils.ts_highlighter) == 'function' and not putils._ts_guarded then
+      local orig_ts_highlighter = putils.ts_highlighter
+      putils.ts_highlighter = function(...)
+        local ok, result = pcall(orig_ts_highlighter, ...)
+        return ok and result or false
+      end
+      putils._ts_guarded = true
+    end
 
     -- Enable Telescope extensions if they are installed
     pcall(require('telescope').load_extension, 'fzf')

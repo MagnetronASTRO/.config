@@ -1,10 +1,11 @@
 return {
   'mfussenegger/nvim-dap',
+  keys = { '<leader>db', '<leader>dB', '<leader>dc', '<leader>di', '<leader>do', '<leader>dO', '<leader>dt', '<leader>du' },
   dependencies = {
     -- DAP UI - shows variables, call stack, breakpoints, console panes
     { 'rcarriga/nvim-dap-ui', dependencies = { 'nvim-neotest/nvim-nio' } },
     -- Auto-install DAP adapters via Mason
-    'williamboman/mason.nvim',
+    'mason-org/mason.nvim',
     'jay-babu/mason-nvim-dap.nvim',
     -- Inline variable values while stepping
     'theHamsta/nvim-dap-virtual-text',

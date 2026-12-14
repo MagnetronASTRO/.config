@@ -7,7 +7,15 @@ vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 -- For conciseness
 local opts = { noremap = true, silent = true }
 
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd 'nohlsearch'
+  if package.loaded['noice'] then
+    require('noice').cmd 'dismiss'
+  end
+end)
+
+-- Leave insert mode without reaching for <Esc> (insert only: in visual/terminal j and k must still move)
+vim.keymap.set('i', 'jk', '<Esc>', { desc = 'Exit insert mode' })
 
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
@@ -51,7 +59,7 @@ vim.keymap.set('n', '<Left>', ':vertical resize +2<CR>', opts)
 -- Buffers
 vim.keymap.set('n', '<Tab>', ':bnext<CR>', opts)
 vim.keymap.set('n', '<S-Tab>', ':bprevious<CR>', opts)
-vim.keymap.set('n', '<leader>x', ':bdelete!<CR>', opts) -- close buffer
+vim.keymap.set('n', '<leader>x', function() Snacks.bufdelete { force = true } end, opts) -- close buffer, keep window layout
 vim.keymap.set('n', '<leader>b', '<cmd> enew <CR>', opts) -- new buffer
 
 -- Window management

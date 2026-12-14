@@ -1,10 +1,15 @@
 return {
-  'epwalsh/obsidian.nvim',
+  'obsidian-nvim/obsidian.nvim',
   version = '*',
-  lazy = false,
+  event = {
+    'BufReadPre ' .. vim.fn.expand '~' .. '/notes/*.md',
+    'BufNewFile ' .. vim.fn.expand '~' .. '/notes/*.md',
+  },
+  keys = { '<leader>nn', '<leader>nf', '<leader>nq', '<leader>nb', '<leader>nt', '<leader>nd', '<leader>nl' },
   dependencies = { 'nvim-lua/plenary.nvim' },
   config = function()
     require('obsidian').setup {
+      legacy_commands = false, -- `:Obsidian <sub>` style only
       workspaces = {
         { name = 'notes', path = '~/notes' },
       },
@@ -25,16 +30,17 @@ return {
         return os.date '%Y-%m-%d' .. '-' .. slug
       end,
 
-      -- Prepend YYYY-MM-DD to new note titles
-      note_frontmatter_func = function(note)
-        local out = { id = note.id, aliases = note.aliases, tags = note.tags }
-        if note.metadata ~= nil and not vim.tbl_isempty(note.metadata) then
-          for k, v in pairs(note.metadata) do
-            out[k] = v
+      frontmatter = {
+        func = function(note)
+          local out = { id = note.id, aliases = note.aliases, tags = note.tags }
+          if note.metadata ~= nil and not vim.tbl_isempty(note.metadata) then
+            for k, v in pairs(note.metadata) do
+              out[k] = v
+            end
           end
-        end
-        return out
-      end,
+          return out
+        end,
+      },
 
       templates = {
         folder = 'templates',
@@ -42,19 +48,10 @@ return {
         time_format = '%H:%M',
       },
 
-      completion = {
-        nvim_cmp = false,
-        blink = true,
-        min_chars = 2,
-      },
+      completion = { min_chars = 2 },
 
       -- Disable built-in UI — render-markdown.nvim handles rendering
       ui = { enable = false },
-
-      -- Open URLs with the system default
-      follow_url_func = function(url)
-        vim.fn.jobstart { 'open', url }
-      end,
     }
 
     -- Category picker → new note
@@ -86,33 +83,31 @@ return {
               return
             end
             vim.fn.mkdir(vault .. '/' .. input, 'p')
-            vim.cmd('ObsidianNew ' .. input .. '/')
+            vim.cmd('Obsidian new ' .. input .. '/')
           end)
         else
-          vim.cmd('ObsidianNew ' .. choice .. '/')
+          vim.cmd('Obsidian new ' .. choice .. '/')
         end
       end)
     end
 
     -- <leader>n group
     vim.keymap.set('n', '<leader>nn', new_note_in_category, { desc = 'Notes: [N]ew note' })
-    vim.keymap.set('n', '<leader>nf', '<cmd>ObsidianSearch<CR>', { desc = 'Notes: [F]ind' })
-    vim.keymap.set('n', '<leader>nq', '<cmd>ObsidianQuickSwitch<CR>', { desc = 'Notes: [Q]uick switch' })
-    vim.keymap.set('n', '<leader>nb', '<cmd>ObsidianBacklinks<CR>', { desc = 'Notes: [B]acklinks' })
-    vim.keymap.set('n', '<leader>nt', '<cmd>ObsidianTags<CR>', { desc = 'Notes: [T]ags' })
-    vim.keymap.set('n', '<leader>nd', '<cmd>ObsidianToday<CR>', { desc = 'Notes: [D]aily note' })
-    vim.keymap.set('n', '<leader>nl', '<cmd>ObsidianLinks<CR>', { desc = 'Notes: [L]inks in file' })
+    vim.keymap.set('n', '<leader>nf', '<cmd>Obsidian search<CR>', { desc = 'Notes: [F]ind' })
+    vim.keymap.set('n', '<leader>nq', '<cmd>Obsidian quick_switch<CR>', { desc = 'Notes: [Q]uick switch' })
+    vim.keymap.set('n', '<leader>nb', '<cmd>Obsidian backlinks<CR>', { desc = 'Notes: [B]acklinks' })
+    vim.keymap.set('n', '<leader>nt', '<cmd>Obsidian tags<CR>', { desc = 'Notes: [T]ags' })
+    vim.keymap.set('n', '<leader>nd', '<cmd>Obsidian today<CR>', { desc = 'Notes: [D]aily note' })
+    vim.keymap.set('n', '<leader>nl', '<cmd>Obsidian links<CR>', { desc = 'Notes: [L]inks in file' })
 
     -- Buffer-local maps (active inside notes vault)
     vim.api.nvim_create_autocmd('BufEnter', {
       pattern = vim.fn.expand '~/notes/' .. '**/*.md',
       callback = function()
         vim.keymap.set('n', 'gf', function()
-          return require('obsidian').util.gf_passthrough()
+          return require('obsidian.api').cursor_link() and '<cmd>Obsidian follow_link<CR>' or 'gf'
         end, { noremap = false, expr = true, buffer = true, desc = 'Notes: Follow link' })
-        vim.keymap.set('n', '<leader>nc', function()
-          return require('obsidian').util.toggle_checkbox()
-        end, { buffer = true, desc = 'Notes: Toggle [C]heckbox' })
+        vim.keymap.set('n', '<leader>nc', '<cmd>Obsidian toggle_checkbox<CR>', { buffer = true, desc = 'Notes: Toggle [C]heckbox' })
       end,
     })
   end,

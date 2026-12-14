@@ -11,14 +11,17 @@ return {
   {
     -- Powerful Git integration for Vim
     'tpope/vim-fugitive',
+    cmd = { 'Git', 'G', 'Gdiffsplit', 'Gread', 'Gwrite', 'GBrowse' },
   },
   {
     -- GitHub integration for vim-fugitive
     'tpope/vim-rhubarb',
+    cmd = 'GBrowse',
   },
   {
     -- Hints keybinds
     'folke/which-key.nvim',
+    event = 'VeryLazy',
   },
   {
     -- Autoclose parentheses, brackets, quotes, etc.
@@ -30,13 +33,14 @@ return {
   {
     -- Highlight todo, notes, etc in comments
     'folke/todo-comments.nvim',
-    event = 'VimEnter',
+    event = { 'BufReadPost', 'BufNewFile' },
     dependencies = { 'nvim-lua/plenary.nvim' },
     opts = { signs = false },
   },
   {
     -- High-performance color highlighter
-    'norcalli/nvim-colorizer.lua',
+    'catgoose/nvim-colorizer.lua',
+    event = { 'BufReadPost', 'BufNewFile' },
     config = function()
       require('colorizer').setup()
     end,

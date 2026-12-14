@@ -1,16 +1,23 @@
 return {
   'folke/noice.nvim',
   event = 'VeryLazy',
-  opts = {
-    -- add any options here
+  keys = {
+    { '<leader>un', function() require('noice').cmd 'dismiss' end, desc = 'Notifications: dismiss all' },
+    { '<leader>uh', '<cmd>Noice history<cr>', desc = 'Notifications: history' },
+    {
+      '<leader>uN',
+      function()
+        vim.g.notify_quiet = not vim.g.notify_quiet
+        require('noice').cmd 'dismiss'
+        vim.api.nvim_echo({ { 'Notifications ' .. (vim.g.notify_quiet and 'off (errors still shown)' or 'on') } }, false, {})
+      end,
+      desc = 'Notifications: toggle on/off',
+    },
   },
   dependencies = {
     -- if you lazy-load any plugin below, make sure to add proper `module="..."` entries
     'MunifTanjim/nui.nvim',
-    -- OPTIONAL:
-    --   `nvim-notify` is only needed, if you want to use the notification view.
-    --   If not available, we use `mini` as the fallback
-    'rcarriga/nvim-notify',
+    -- popups are drawn by snacks.notifier (see snacks.lua), noice prefers it over nvim-notify
   },
   config = function()
     require('noice').setup {
@@ -19,7 +26,34 @@ return {
         override = {
           ['vim.lsp.util.convert_input_to_markdown_lines'] = true,
           ['vim.lsp.util.stylize_markdown'] = true,
-          ['cmp.entry.get_documentation'] = true, -- requires hrsh7th/nvim-cmp
+        },
+      },
+      routes = {
+        -- quiet mode (<leader>uN): drop everything except errors
+        {
+          filter = {
+            any = { { event = 'msg_show' }, { event = 'notify' } },
+            cond = function() return vim.g.notify_quiet end,
+            ['not'] = { error = true },
+          },
+          opts = { skip = true },
+        },
+        -- routine editing feedback goes to the small corner text instead of a popup
+        {
+          filter = {
+            event = 'msg_show',
+            any = {
+              { find = '%d+L, %d+B' }, -- written
+              { find = '; after #%d+' }, -- undo/redo
+              { find = '; before #%d+' },
+              { find = '%d+ lines yanked' },
+              { find = '%d+ fewer lines' },
+              { find = '%d+ more lines' },
+              { find = '%d+ lines? [<>]ed' }, -- indented
+              { find = '%d+ substitutions? on' },
+            },
+          },
+          view = 'mini',
         },
       },
       -- you can enable a preset for easier configuration
